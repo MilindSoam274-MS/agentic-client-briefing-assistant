@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgenticAI — Clickable Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <style>
+    /* ====== Shared reset ====== */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    a{color:inherit;text-decoration:none}
+    button,input,select{font:inherit}
+    .hidden{display:none!important}
+
+    /* ====== Layout containers (wireframe mode defaults) ====== */
+    .app{min-height:100vh}
+    .topnav,.sidebar,.content{border:1px solid #cfcfcf;background:#f6f6f6}
+    .topnav{height:64px;display:flex;align-items:center;gap:12px;padding:10px 14px}
+    .sidebar{width:260px;padding:10px;display:flex;flex-direction:column;gap:8px}
+    .layout{display:flex;gap:12px;padding:12px}
+    .content{flex:1;padding:14px;min-height:calc(100vh - 24px)}
+    .box{border:1px solid #bdbdbd;background:#efefef;border-radius:10px;padding:12px}
+    .muted{color:#666}
+    .h1{font-size:20px;font-weight:700;margin:0 0 10px}
+    .h2{font-size:14px;font-weight:700;margin:0 0 8px}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .col{flex:1;min-width:260px}
+    .btn{height:40px;padding:0 14px;border-radius:10px;border:1px solid #a9a9a9;background:#fff;cursor:pointer}
+    .btn.primary{background:#111;color:#fff;border-color:#111}
+    .input{width:100%;height:40px;border-radius:10px;border:1px solid #a9a9a9;padding:0 12px;background:#fff}
+    .select{width:100%;height:40px;border-radius:10px;border:1px solid #a9a9a9;padding:0 10px;background:#fff}
+    .card{border:1px solid #bdbdbd;border-radius:14px;background:#fff;padding:12px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{padding:10px 12px;border:1px solid #bdbdbd;border-radius:10px;cursor:pointer;background:#fff}
+    .tab.active{background:#111;color:#fff;border-color:#111}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;border:1px solid #bdbdbd;font-size:12px}
+
+    /* ====== LOW fidelity overrides (concept sketch) ====== */
+    body[data-fidelity="low"] .input,
+    body[data-fidelity="low"] .select,
+    body[data-fidelity="low"] .btn,
+    body[data-fidelity="low"] .tab{
+      background:#e9e9e9;border-style:dashed;
+    }
+    body[data-fidelity="low"] .card{background:#f1f1f1}
+    body[data-fidelity="low"] .realText{opacity:0.0;height:0;overflow:hidden}
+    body[data-fidelity="low"] .placeholderX{
+      height:120px;border:1px dashed #999;border-radius:12px;display:flex;align-items:center;justify-content:center;
+      color:#777;font-weight:700
+    }
+
+    /* ====== MID fidelity (blueprint) ====== */
+    body[data-fidelity="mid"] .placeholderX{display:none}
+    body[data-fidelity="mid"] .topnav,.sidebar,.content{background:#fff}
+    body[data-fidelity="mid"] .btn.primary{background:#000;border-color:#000}
+    body[data-fidelity="mid"] .badge{background:#fff}
+
+    /* ====== HIGH fidelity (mockup) ====== */
+    body[data-fidelity="high"]{background:#0B1220;color:#EAF0FF}
+    body[data-fidelity="high"] .fidelityBar{background:#0B1220;border-bottom:1px solid #243255}
+    body[data-fidelity="high"] .routeHint{color:#A9B4D0}
+    body[data-fidelity="high"] .pill{background:#111B2E;border:1px solid #243255;color:#EAF0FF}
+    body[data-fidelity="high"] .pill.active{background:#6E8BFF;border-color:#6E8BFF;color:#0B1220}
+
+    body[data-fidelity="high"] .topnav,
+    body[data-fidelity="high"] .sidebar,
+    body[data-fidelity="high"] .content,
+    body[data-fidelity="high"] .box{
+      background:#111B2E;border:1px solid #243255;
+    }
+    body[data-fidelity="high"] .layout{max-width:1200px;margin:0 auto}
+    body[data-fidelity="high"] .h1{font-size:28px;line-height:34px}
+    body[data-fidelity="high"] .h2{font-size:20px;line-height:26px}
+    body[data-fidelity="high"] .muted{color:#A9B4D0}
+    body[data-fidelity="high"] .input,
+    body[data-fidelity="high"] .select{
+      background:#172341;border:1px solid #243255;color:#EAF0FF;
+    }
+    body[data-fidelity="high"] .input:focus,
+    body[data-fidelity="high"] .select:focus{
+      outline:none;box-shadow:0 0 0 4px rgba(110,139,255,0.18);border-color:#6E8BFF;
+    }
+    body[data-fidelity="high"] .btn{background:#172341;border:1px solid #243255;color:#EAF0FF}
+    body[data-fidelity="high"] .btn.primary{
+      background:#6E8BFF;border-color:#6E8BFF;color:#0B1220;
+      box-shadow:0 6px 18px rgba(110,139,255,0.25);
+    }
+    body[data-fidelity="high"] .btn.primary:hover{background:#5A78FF;transform:translateY(-1px)}
+    body[data-fidelity="high"] .btn:hover{border-color:#6E8BFF}
+    body[data-fidelity="high"] .card{
+      background:#111B2E;border:1px solid #243255;color:#EAF0FF;
+    }
+    body[data-fidelity="high"] .tab{
+      background:transparent;border:1px solid transparent;color:#A9B4D0;
+    }
+    body[data-fidelity="high"] .tab:hover{background:#172341;color:#EAF0FF}
+    body[data-fidelity="high"] .tab.active{background:#203055;color:#EAF0FF;border-color:#203055}
+    body[data-fidelity="high"] .badge{background:#203055;border-color:#203055}
+    body[data-fidelity="high"] .placeholderX{display:none}
+  
+    /* ====== LOW MODE CLICK RULES ====== */
+    body[data-fidelity="low"] .btn,
+    body[data-fidelity="low"] a.btn,
+    body[data-fidelity="low"] button.btn{
+      color: transparent;               /* hide button text (concept sketch) */
+      text-shadow: none;
+      position: relative;
+    }
+    body[data-fidelity="low"] .btn::after{
+      content: " ";
+      position:absolute; inset:0;
+    }
+    body[data-fidelity="low"] .btn.primary{background:#e9e9e9;color:transparent;border-style:dashed}
+    /* post-login: only sidebar is clickable */
+    body[data-fidelity="low"].loggedIn .topnav,
+    body[data-fidelity="low"].loggedIn .content{
+      pointer-events:none;
+    }
+    body[data-fidelity="low"].loggedIn .sidebar{
+      pointer-events:auto;
+    }
+    body[data-fidelity="low"].loggedIn .sidebar a{
+      pointer-events:auto;
+    }
+    /* allow sidebar labels to be readable */
+    body[data-fidelity="low"].loggedIn .sidebar .btn{
+      color:#111;
+    }
+    
+</style>
+</head>
+<body data-fidelity="low">
+<div class="pill" data-setf="mid">Level 2 (Mid)</div>
+    <div class="pill" data-setf="high">Level 3 (High)</div>
+    <div class="routeHint">Route: <span id="routeLabel">/login</span></div>
+  </div>
+
+  <div class="app" id="app"></div>
+
+<script>
+const routes = [
+  {id:"login", title:"Login"},
+  {id:"home", title:"Dashboard"},
+  {id:"brief_new", title:"New Briefing"},
+  {id:"brief_generate", title:"Generate Briefing"},
+  {id:"brief_report", title:"Briefing Report"},
+  {id:"news_alerts", title:"News & Alerts"},
+  {id:"crm", title:"CRM Integrations"},
+  {id:"security", title:"Security & Compliance"},
+  {id:"analytics", title:"Analytics (V2)"}
+];
+
+
+// ====== LOW MODE ROUTE CLICK POLICY ======
+function applyLowClickPolicy(routeId){
+  if(document.body.getAttribute("data-fidelity")!=="low") return;
+  const loggedIn = routeId !== "login";
+  document.body.classList.toggle("loggedIn", loggedIn);
+
+  // On login: make the Sign in label visible (still grayscale)
+  if(!loggedIn){
+    const signIn = document.querySelector('a[href="#/home"].btn.primary');
+    if(signIn){ signIn.style.color = "#111"; }
+  }
+}
+
+function navLink(id, label){
+  const a = document.createElement("a");
+  a.className = "btn";
+  a.href = "#/" + id;
+  a.textContent = label;
+  return a;
+}
+
+function sidebar(active){
+  const s = document.createElement("div");
+  s.className = "sidebar";
+  const head = document.createElement("div");
+  head.className = "box";
+  head.innerHTML = "<div class='h2'>Navigation</div><div class='muted'>Click to move between screens</div>";
+  s.appendChild(head);
+
+  routes.filter(r=>r.id!=="login").forEach(r=>{
+    const b = document.createElement("a");
+    b.href = "#/" + r.id;
+    b.className = "btn" + (r.id===active ? " primary":"");
+    b.textContent = r.title;
+    s.appendChild(b);
+  });
+  return s;
+}
+
+function topnav(){
+  const t = document.createElement("div");
+  t.className = "topnav";
+  const logo = document.createElement("div");
+  logo.className = "box";
+  logo.style.padding="8px 10px";
+  logo.innerHTML = "<strong>AgenticAI</strong>";
+  const search = document.createElement("input");
+  search.className = "input";
+  search.placeholder = "Search clients, meetings...";
+  const notif = document.createElement("button");
+  notif.className = "btn";
+  notif.textContent = "🔔";
+  const user = document.createElement("button");
+  user.className = "btn";
+  user.textContent = "User ▾";
+  t.append(logo, search, notif, user);
+  return t;
+}
+
+function layout(screenId, contentEl){
+  const wrap = document.createElement("div");
+  const t = topnav();
+  const l = document.createElement("div");
+  l.className = "layout";
+  l.appendChild(sidebar(screenId));
+  const c = document.createElement("div");
+  c.className = "content";
+  c.appendChild(contentEl);
+  l.appendChild(c);
+  wrap.append(t, l);
+  return wrap;
+}
+
+function screen_login(){
+  const root = document.createElement("div");
+  root.style.padding="24px";
+  const logo = document.createElement("div");
+  logo.className="box";
+  logo.style.maxWidth="520px";
+  logo.style.margin="0 auto 12px";
+  logo.style.textAlign="center";
+  logo.innerHTML="<strong>AgenticAI</strong> <span class='muted realText'>— Client Briefing Assistant</span>";
+
+  const card = document.createElement("div");
+  card.className="card";
+  card.style.maxWidth="520px";
+  card.style.margin="0 auto";
+  card.innerHTML = `
+    <div class="h1">Sign in</div>
+    <div class="placeholderX">X</div>
+    <div style="margin-top:10px">
+      <label class="muted">Work email</label>
+      <input class="input" placeholder="alia@company.com" />
+    </div>
+    <div style="margin-top:10px">
+      <label class="muted">Password</label>
+      <input class="input" type="password" placeholder="••••••••" />
+    </div>
+    <div class="row" style="margin-top:10px;align-items:center;justify-content:space-between">
+      <label class="muted"><input type="checkbox"> Remember me</label>
+      <a class="muted" href="#/login">Forgot password?</a>
+    </div>
+    <div style="margin-top:14px" class="row">
+      <a class="btn primary" style="width:100%;text-align:center;line-height:38px" href="#/home">Sign in</a>
+    </div>
+    <div class="muted" style="margin-top:12px;font-size:12px;text-align:center">Terms · Privacy</div>
+  `;
+  root.append(logo, card);
+  return root;
+}
+
+function screen_home(){
+  const root = document.createElement("div");
+  root.innerHTML = `
+    <div class="h1">Upcoming meetings</div>
+    <div class="muted realText">Goal: reduce prep time from hours to ~5 minutes via automated briefing reports.</div>
+    <div class="row" style="margin-top:14px">
+      <div class="col">
+        <div class="card">
+          <div class="h2">Meeting list</div>
+          <div class="placeholderX">X</div>
+          ${meetingCard("Acme Corp","Today, 4:00 PM","Draft")}
+          ${meetingCard("Zenith Bank","Tomorrow, 11:30 AM","Needs briefing")}
+          ${meetingCard("Nova Retail","Fri, 3:15 PM","Needs briefing")}
+        </div>
+      </div>
+      <div class="col" style="max-width:340px">
+        <div class="card">
+          <div class="h2">Quick actions</div>
+          <div class="row" style="margin-top:10px">
+            <a class="btn primary" style="flex:1;text-align:center;line-height:38px" href="#/brief_new">Create briefing</a>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <a class="btn" style="flex:1;text-align:center;line-height:38px" href="#/news_alerts">Configure alerts</a>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <a class="btn" style="flex:1;text-align:center;line-height:38px" href="#/crm">Connect CRM</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  return root;
+}
+
+function meetingCard(client, time, status){
+  const badge = status === "Needs briefing" ? "warning" : "chip";
+  return `
+    <div class="box" style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+        <div>
+          <div><strong>${client}</strong></div>
+          <div class="muted" style="font-size:12px">${time}</div>
+        </div>
+        <span class="badge">${status}</span>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <a class="btn primary" href="#/brief_new" style="line-height:38px;text-align:center">Generate briefing</a>
+        <a class="btn" href="#/brief_report" style="line-height:38px;text-align:center">View last report</a>
+      </div>
+    </div>
+  `;
+}
+
+function screen_brief_new(){
+  const root = document.createElement("div");
+  root.innerHTML = `
+    <div class="h1">Create briefing</div>
+    <div class="muted realText">Wizard to capture meeting context before generating a meeting-ready report.</div>
+
+    <div class="box" style="margin-top:14px">
+      <strong>Step 1 of 3</strong> <span class="muted">Client → Context → Review</span>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="h2">Client selection</div>
+      <div class="placeholderX" style="margin-top:10px">X</div>
+
+      <div class="row" style="margin-top:10px">
+        <div class="col">
+          <label class="muted">Client</label>
+          <select class="select">
+            <option>Acme Corp</option>
+            <option>Zenith Bank</option>
+            <option>Nova Retail</option>
+          </select>
+        </div>
+        <div class="col">
+          <label class="muted">Meeting title</label>
+          <input class="input" value="Quarterly renewal discussion" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <div class="col">
+          <label class="muted">Date & time</label>
+          <input class="input" value="2026-01-21 16:00" />
+        </div>
+        <div class="col">
+          <label class="muted">Attendees</label>
+          <input class="input" value="Alia, Priya, Client CFO" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px;justify-content:space-between">
+        <a class="btn" href="#/home" style="line-height:38px;text-align:center">Save draft</a>
+        <a class="btn primary" href="#/brief_generate" style="line-height:38px;text-align:center">Next</a>
+      </div>
+    </div>
+  `;
+  return root;
+}
+
+function screen_brief_generate(){
+  const root = document.createElement("div");
+  root.innerHTML = `
+    <div class="h1">Generating briefing</div>
+    <div class="muted realText">Pulling data from financial sources, news, and CRM notes to build a 5‑minute summary.</div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="h2">Progress</div>
+      <div class="box" style="margin-top:10px">[██████████░░░░░░░░] 60%</div>
+
+      <div class="h2" style="margin-top:14px">Checklist</div>
+      <label class="muted"><input type="checkbox" checked> Financial snapshot</label><br/>
+      <label class="muted"><input type="checkbox" checked> News & market signals</label><br/>
+      <label class="muted"><input type="checkbox"> Stakeholder intel</label><br/>
+      <label class="muted"><input type="checkbox"> CRM history & open opportunities</label><br/>
+
+      <div class="row" style="margin-top:14px;justify-content:space-between">
+        <a class="btn" href="#/brief_new" style="line-height:38px;text-align:center">Back</a>
+        <a class="btn primary" href="#/brief_report" style="line-height:38px;text-align:center">View report</a>
+      </div>
+    </div>
+  `;
+  return root;
+}
+
+function screen_brief_report(){
+  const root = document.createElement("div");
+  root.innerHTML = `
+    <div class="h1">Briefing report: Acme Corp</div>
+    <div class="muted realText">Automated client briefing report (MVP feature) with tabs for quick navigation.</div>
+
+    <div class="row" style="margin-top:12px">
+      <a class="btn" href="#/brief_report" style="line-height:38px;text-align:center">Export PDF</a>
+      <a class="btn" href="#/crm" style="line-height:38px;text-align:center">Save to CRM</a>
+      <a class="btn" href="#/brief_report" style="line-height:38px;text-align:center">Share</a>
+    </div>
+
+    <div class="tabs" style="margin-top:12px" id="tabs">
+      ${tabBtn("overview","Overview",true)}
+      ${tabBtn("news","News",false)}
+      ${tabBtn("financials","Financials",false)}
+      ${tabBtn("stakeholders","Stakeholders",false)}
+      ${tabBtn("talking","Talking points",false)}
+      ${tabBtn("risks","Risks",false)}
+    </div>
+
+    <div class="card" style="margin-top:12px" id="tabPanel">
+      ${tabContent("overview")}
+    </div>
+  `;
+
+  // tabs interaction
+  setTimeout(()=>{
+    const tabs = root.querySelectorAll(".tab");
+    const panel = root.querySelector("#tabPanel");
+    tabs.forEach(t=>{
+      t.addEventListener("click",()=>{
+        tabs.forEach(x=>x.classList.remove("active"));
+        t.classList.add("active");
+        panel.innerHTML = tabContent(t.dataset.tab);
+      });
+    });
+  },0);
+
+  return root;
+}
+
+function tabBtn(id,label,active){
+  return `<div class="tab ${active?'active':''}" data-tab="${id}">${label}</div>`;
+}
+
+function tabContent(tab){
+  const blocks = {
+    overview: `
+      <div class="h2">Executive summary</div>
+      <div class="muted">Meeting goal: Renewal + expansion • Recommended posture: value proof + risk mitigation</div>
+      <div class="placeholderX" style="margin-top:12px">X</div>
+      <div class="row" style="margin-top:12px">
+        <div class="col">
+          <div class="box">
+            <div><strong>Key opportunities</strong></div>
+            <ul class="muted">
+              <li>Upsell: add analytics module for cross-team visibility</li>
+              <li>Reduce churn risk by improving SLA for support</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col">
+          <div class="box">
+            <div><strong>Key risks</strong></div>
+            <ul class="muted">
+              <li>Competitor pitch on pricing + faster onboarding</li>
+              <li>Stakeholder change in procurement team</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    `,
+    news: `
+      <div class="h2">Recent news</div>
+      <div class="muted">Real-time alerts (MVP): headlines & market signals that affect the account.</div>
+      <div class="box" style="margin-top:12px">
+        <div><strong>Acme announces cost-optimization drive</strong> <span class="badge">Medium</span></div>
+        <div class="muted" style="font-size:12px">2 hours ago • Source: Business daily</div>
+      </div>
+      <div class="box" style="margin-top:10px">
+        <div><strong>Industry regulation update impacts reporting requirements</strong> <span class="badge">High</span></div>
+        <div class="muted" style="font-size:12px">Yesterday • Source: Regulator bulletin</div>
+      </div>
+    `,
+    financials: `
+      <div class="h2">Financial snapshot</div>
+      <div class="muted">Highlights from public filings + key ratios for quick talking points.</div>
+      <div class="row" style="margin-top:12px">
+        <div class="col"><div class="box"><strong>Revenue</strong><div class="muted">↑ 12% YoY (sample)</div></div></div>
+        <div class="col"><div class="box"><strong>Margin</strong><div class="muted">Stable (sample)</div></div></div>
+        <div class="col"><div class="box"><strong>Cash</strong><div class="muted">Adequate runway (sample)</div></div></div>
+      </div>
+      <div class="placeholderX" style="margin-top:12px">X</div>
+    `,
+    stakeholders: `
+      <div class="h2">Stakeholders</div>
+      <div class="muted">Decision makers and influencers (sample placeholders).</div>
+      <div class="box" style="margin-top:12px"><strong>CFO</strong> — cares about ROI, risk, compliance</div>
+      <div class="box" style="margin-top:10px"><strong>Head of Ops</strong> — cares about SLA, delivery time, reliability</div>
+      <div class="box" style="margin-top:10px"><strong>Procurement</strong> — cares about pricing, terms, vendor fit</div>
+    `,
+    talking: `
+      <div class="h2">Suggested talking points</div>
+      <ol class="muted">
+        <li>Open with: value delivered since last quarter + quantified outcomes</li>
+        <li>Address cost-optimization: tiered proposal with clear ROI</li>
+        <li>Close with next steps: timeline, owners, success metrics</li>
+      </ol>
+    `,
+    risks: `
+      <div class="h2">Risks & mitigations</div>
+      <div class="box" style="margin-top:12px">
+        <strong>Risk:</strong> pricing objection<br/>
+        <span class="muted"><strong>Mitigation:</strong> show ROI + phased rollout plan</span>
+      </div>
+      <div class="box" style="margin-top:10px">
+        <strong>Risk:</strong> missing critical account intel<br/>
+        <span class="muted"><strong>Mitigation:</strong> enable real-time alerts + CRM notes sync</span>
+      </div>
+    `
+  };
+  return blocks[tab] || blocks.overview;
+}
+
+function screen_news_alerts(){
+  const root = document.createElement("div");
+  root.innerHTML = `
+    <div class="h1">News & market alerts</div>
+    <div class="muted realText">Configure rules to surface relevant client/industry signals in real time (MVP).</div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="row" style="align-items:center;justify-content:space-between">
+        <div class="h2">Alerts</div>
+        <label class="muted"><input type="checkbox" checked> Enabled</label>
+      </div>
+
+      <div class="h2" style="margin-top:14px">Create rule</div>
+      <div class="row" style="margin-top:10px">
+        <div class="col">
+          <label class="muted">Scope</label>
+          <select class="select">
+            <option>Client: Acme Corp</option>
+            <option>Industry: BFSI</option>
+            <option>Industry: Retail</option>
+          </select>
+        </div>
+        <div class="col">
+          <label class="muted">Severity</label>
+          <select class="select">
+            <option>High</option>
+            <option selected>Medium</option>
+            <option>Low</option>
+          </select>
+        </div>
+        <div class="col">
+          <label class="muted">Channel</label>
+          <div class="muted" style="margin-top:8px">
+            <label><input type="radio" name="ch" checked> Email</label>
+            <label style="margin-left:10px"><input type="radio" name="ch"> Push</label>
+            <label style="margin-left:10px"><input type="radio" name="ch"> Slack</label>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px;justify-content:flex-end">
+        <button class="btn primary">Add rule</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="h2">Recent alerts</div>
+      <div class="placeholderX" style="margin-top:12px">X</div>
+      <div class="box" style="margin-top:12px">
+        <div><strong>Competitor releases new pricing plan</strong> <span class="badge">Low</span></div>
+        <div class="muted" style="font-size:12px">Today • 10:05 AM</div>
+      </div>
+      <div class="box" style="margin-top:10px">
+        <div><strong>Regulatory update: new reporting standards</strong> <span class="badge">High</span></div>
+        <div class="muted" style="font-size:12px">Yesterday • 6:40 PM</div>
+      </div>
+    </div>
+  `;
+  return root;
+}
+
+function screen_crm(){
+  const root = document.createElement("div");
+  root.innerHTML = `
+    <div class="h1">CRM integrations</div>
+    <div class="muted realText">Enterprise readiness: connect Salesforce/HubSpot/Dynamics and push briefing artifacts into workflow (MVP).</div>
+
+    <div class="row" style="margin-top:14px">
+      ${crmCard("Salesforce")}
+      ${crmCard("HubSpot")}
+      ${crmCard("MS Dynamics")}
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="h2">Sync settings</div>
+      <div class="placeholderX" style="margin-top:12px">X</div>
+      <label class="muted"><input type="checkbox" checked> Save briefing report to account</label><br/>
+      <label class="muted"><input type="checkbox" checked> Attach to meeting/event</label><br/>
+      <label class="muted"><input type="checkbox"> Sync rep notes back to CRM</label><br/>
+
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        <button class="btn primary">Save settings</button>
+      </div>
+    </div>
+  `;
+  return root;
+}
+function crmCard(name){
+  return `
+    <div class="col">
+      <div class="card">
+        <div class="h2">${name}</div>
+        <div class="muted">Status: Not connected</div>
+        <div class="placeholderX" style="margin-top:12px">X</div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary">Connect</button>
+          <button class="btn">Learn more</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function screen_security(){
+  const root = document.createElement("div");
+  root.innerHTML = `
+    <div class="h1">Security & compliance</div>
+    <div class="muted realText">Controls for role-based access, retention, PII masking, and audit logs (MVP).</div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="h2">Access control</div>
+      <div class="row" style="margin-top:10px">
+        <div class="col">
+          <label class="muted">Role</label>
+          <select class="select">
+            <option>Sales Rep</option>
+            <option selected>Sales Manager</option>
+            <option>Admin</option>
+          </select>
+        </div>
+        <div class="col">
+          <label class="muted">Permissions</label>
+          <div class="muted" style="margin-top:8px">
+            <label><input type="checkbox" checked> Generate briefings</label><br/>
+            <label><input type="checkbox" checked> View team briefings</label><br/>
+            <label><input type="checkbox"> Manage integrations</label><br/>
+            <label><input type="checkbox"> Export reports</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="h2">Data handling</div>
+      <div class="placeholderX" style="margin-top:12px">X</div>
+      <div class="row" style="margin-top:10px">
+        <div class="col">
+          <label class="muted">Data retention</label>
+          <select class="select">
+            <option>30 days</option>
+            <option selected>90 days</option>
+            <option>1 year</option>
+          </select>
+        </div>
+        <div class="col">
+          <label class="muted">Controls</label>
+          <div class="muted" style="margin-top:8px">
+            <label><input type="checkbox" checked> PII masking</label><br/>
+            <label><input type="checkbox" checked> Audit logging</label>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px;justify-content:space-between">
+        <button class="btn">Reset</button>
+        <button class="btn primary">Save</button>
+      </div>
+      <div class="row" style="margin-top:12px;gap:8px">
+        <span class="badge">SOC2 (placeholder)</span>
+        <span class="badge">ISO27001 (placeholder)</span>
+        <span class="badge">GDPR (placeholder)</span>
+      </div>
+    </div>
+  `;
+  return root;
+}
+
+function screen_analytics(){
+  const root = document.createElement("div");
+  root.innerHTML = `
+    <div class="h1">Analytics dashboard (V2)</div>
+    <div class="muted realText">Track time saved, adoption, and meeting outcomes after MVP adoption.</div>
+
+    <div class="row" style="margin-top:14px">
+      ${kpi("Time saved","~1h 35m / rep / day (sample)")}
+      ${kpi("Briefings created","128 this week (sample)")}
+      ${kpi("Meeting outcomes","↑ 8% win-rate (sample)")}
+      ${kpi("Adoption","72% active reps (sample)")}
+    </div>
+
+    <div class="row" style="margin-top:12px">
+      <div class="col">
+        <div class="card">
+          <div class="h2">Trends</div>
+          <div class="placeholderX" style="margin-top:12px">X</div>
+          <div class="box" style="margin-top:12px">Line chart placeholder</div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="h2">Breakdown</div>
+          <div class="placeholderX" style="margin-top:12px">X</div>
+          <div class="box" style="margin-top:12px">Bar chart placeholder</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="h2">Team table</div>
+      <div class="row" style="margin-top:10px">
+        <input class="input" style="max-width:320px" placeholder="Filter by rep name..." />
+        <select class="select" style="max-width:220px">
+          <option>Last 7 days</option>
+          <option>Last 30 days</option>
+        </select>
+      </div>
+      <div class="box" style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between"><strong>Alia</strong><span class="muted">34 briefings • 6.2h saved</span></div>
+      </div>
+      <div class="box" style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between"><strong>Rohan</strong><span class="muted">21 briefings • 3.9h saved</span></div>
+      </div>
+    </div>
+  `;
+  return root;
+}
+function kpi(title,val){
+  return `
+    <div class="col" style="min-width:220px">
+      <div class="card">
+        <div class="muted" style="font-size:12px">${title}</div>
+        <div style="font-size:18px;font-weight:800;margin-top:6px">${val}</div>
+      </div>
+    </div>
+  `;
+}
+
+function render(){
+  const hash = location.hash || "#/login";
+  const id = (hash.split("/")[1] || "login").trim();
+  applyLowClickPolicy(id);
+const app = document.getElementById("app");
+  app.innerHTML = "";
+
+  if(id==="login"){
+    app.appendChild(screen_login());
+    return;
+  }
+
+  let content;
+  if(id==="home") content = screen_home();
+  else if(id==="brief_new") content = screen_brief_new();
+  else if(id==="brief_generate") content = screen_brief_generate();
+  else if(id==="brief_report") content = screen_brief_report();
+  else if(id==="news_alerts") content = screen_news_alerts();
+  else if(id==="crm") content = screen_crm();
+  else if(id==="security") content = screen_security();
+  else if(id==="analytics") content = screen_analytics();
+  else content = screen_home();
+
+  app.appendChild(layout(id, content));
+}
+
+window.addEventListener("hashchange", render);
+render();
+
+// fidelity toggle
+document.querySelectorAll("[data-setf]").forEach(el=>{
+  el.addEventListener("click", ()=>{
+    document.querySelectorAll("[data-setf]").forEach(x=>x.classList.remove("active"));
+    el.classList.add("active");
+    document.body.setAttribute("data-fidelity", el.dataset.setf);
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,477 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -720,
+        -48
+      ],
+      "id": "2e9129d7-22cd-410b-8c1a-ac08fd8f5063",
+      "name": "When chat message received",
+      "webhookId": "c202e5f6-1ef0-47b0-b69c-3f9f08ed3027"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "07e86140-b2a4-4a1f-b142-0939ce730c2b",
+              "name": "user_query",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "8f482a91-977a-4336-bcb1-8d8999ced860",
+              "name": "request_time",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -512,
+        -48
+      ],
+      "id": "5a138850-80e6-4aab-9889-69c553e83b3d",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -272,
+        208
+      ],
+      "id": "6c4374f9-5fdd-44ab-9c07-617b8e4e68c4",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "9p3MfjEa7nHlWufu",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.user_query }}",
+        "options": {
+          "systemMessage": "You must output ONLY valid JSON (no ``` fences, no extra text).\n\nExtract intent from user's message.\n\nIf user asks for a single product analysis, output:\n{\n  \"mode\": \"single\",\n  \"products\": [\"<Product Name>\"],\n  \"time_range_hours\": <number>,\n  \"analysis_scope\": \"summary\",\n  \"include_reviews\": true\n}\n\nIf user asks to compare two products (e.g. \"compare Product A vs Product B for 6 hours\"), output:\n{\n  \"mode\": \"compare\",\n  \"products\": [\"<Product A>\", \"<Product B>\"],\n  \"time_range_hours\": <number>,\n  \"analysis_scope\": \"summary\",\n  \"include_reviews\": true\n}\n\nRules:\n- products must be an array.\n- time_range_hours must be a number (default 6 if missing).\n- include_reviews true/false based on user (default true).\n- Return ONLY JSON. No explanation."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -272,
+        -48
+      ],
+      "id": "5c60e11d-0e65-41c4-84a7-863843c15975",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6d871d53-722b-46cc-8c33-0b19fafb25d2",
+              "name": "products",
+              "value": "={{ JSON.stringify(JSON.parse($json.output.replace(/```json|```/g,'').trim()).products) }}",
+              "type": "array"
+            },
+            {
+              "id": "65d20d1b-e5bf-466f-8240-d86fffce55ca",
+              "name": "time_range_hours",
+              "value": "={{ JSON.parse($json.output.replace(/```json|```/g,'').trim()).time_range_hours }}",
+              "type": "number"
+            },
+            {
+              "id": "06f1aca7-8803-4d72-b230-48e539e700d9",
+              "name": "analysis_scope",
+              "value": "={{ JSON.parse($json.output.replace(/```json|```/g,'').trim()).analysis_scope }}",
+              "type": "string"
+            },
+            {
+              "id": "59b6b559-b886-4889-b786-a581966bc5b4",
+              "name": "include_reviews",
+              "value": "={{ JSON.parse($json.output.replace(/```json|```/g,'').trim()).include_reviews }}",
+              "type": "boolean"
+            },
+            {
+              "id": "36c1c471-1c0f-4e5d-83c5-cfb0bab0e5c7",
+              "name": "mode",
+              "value": "={{ JSON.parse($json.output.replace(/```json|```/g,'').trim()).mode }}",
+              "type": "string"
+            },
+            {
+              "id": "e2ab9cfe-7bdf-48b7-87a7-ba25518b0740",
+              "name": "product",
+              "value": "={{ (JSON.parse($json.output.replace(/```json|```/g,'').trim()).products || [])[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        80,
+        -48
+      ],
+      "id": "31b0c36f-ae94-4b0b-a724-b01b6a1deb8a",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "18ZOharvhsEgoEP8JOOsdG61XIEGzgvmZ5vJB5CMRcMo",
+          "mode": "list",
+          "cachedResultName": "sales_product_performance_dummy_data.xlsx",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18ZOharvhsEgoEP8JOOsdG61XIEGzgvmZ5vJB5CMRcMo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1531378822,
+          "mode": "list",
+          "cachedResultName": "data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18ZOharvhsEgoEP8JOOsdG61XIEGzgvmZ5vJB5CMRcMo/edit#gid=1531378822"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        704,
+        -64
+      ],
+      "id": "9ca4dd46-bf36-4cc2-8083-e26d2af60df0",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KXkMlwvXaUaCi25v",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ==============================\n// Multi-product summary calculator (single + compare)\n// Input expected from previous nodes:\n// - Edit Fields1 provides: mode, products, time_range_hours, analysis_scope, include_reviews\n// - Google Sheets provides rows (via $input.all())\n// Output:\n// - If mode=single -> returns 1 item (metrics for that product)\n// - If mode=compare -> returns N items (one per product)\n// ==============================\n\n// 1) Read params from Edit Fields1 (direct previous node)\nconst params = $node[\"Edit Fields1\"].json;\n\nconst mode = (params.mode || \"single\").toLowerCase();\n\n// IMPORTANT: products comes as a string like '[\"Product A\",\"Product B\"]' (because Edit Fields1 field type is String)\nlet products = [];\ntry {\n  products = Array.isArray(params.products) ? params.products : JSON.parse(params.products || \"[]\");\n} catch (e) {\n  products = [];\n}\n\nconst hours = Number(params.time_range_hours || 0);\nconst includeReviews = Boolean(params.include_reviews);\n\n// 2) Read all rows coming from Google Sheets node\n// Each item is one row object in item.json\nconst rows = $input.all().map(i => i.json);\n\n// 3) Helper: parse timestamps safely\nfunction toDateSafe(v) {\n  if (!v) return null;\n  const d = new Date(v);\n  return isNaN(d.getTime()) ? null : d;\n}\n\n// 4) Optional time filter window (last X hours)\n// If hours is 0 or empty, we don't filter by time\nconst now = new Date();\nconst cutoff = hours > 0 ? new Date(now.getTime() - hours * 60 * 60 * 1000) : null;\n\nfunction summarizeForProduct(targetProduct) {\n  // 4.1 filter by product\n  let filtered = rows.filter(\n  r =>\n    String(r.product || \"\").trim().toLowerCase() ===\n    String(targetProduct).trim().toLowerCase()\n);\n\n  // 4.2 filter by time window if enabled\n  if (cutoff) {\n    filtered = filtered.filter(r => {\n      const d = toDateSafe(r.timestamp);\n      return d && d >= cutoff;\n    });\n  }\n\n  // If no rows, return a clean empty summary (still returns an item)\n  if (filtered.length === 0) {\n    return {\n      product: targetProduct,\n      requested_time_range_hours: hours,\n      rows_used: 0,\n      latest_timestamp_in_data: null,\n      total_orders: 0,\n      total_revenue: 0,\n      avg_conversion_rate: 0,\n      avg_delivery_time_mins: 0,\n      avg_customer_rating: 0,\n      review_highlights: []\n    };\n  }\n\n  // 5) compute aggregates\n  let totalOrders = 0;\n  let totalRevenue = 0;\n\n  const convRates = [];\n  const deliveryTimes = [];\n  const ratings = [];\n\n  let latestTs = null;\n\n  const reviewHighlights = [];\n\n  for (const r of filtered) {\n    // totals\n    totalOrders += Number(r.orders_count || 0);\n    totalRevenue += Number(r.revenue || 0);\n\n    // avgs\n    if (r.conversion_rate !== undefined && r.conversion_rate !== null && r.conversion_rate !== \"\") {\n      convRates.push(Number(r.conversion_rate));\n    }\n    if (r.avg_delivery_time_mins !== undefined && r.avg_delivery_time_mins !== null && r.avg_delivery_time_mins !== \"\") {\n      deliveryTimes.push(Number(r.avg_delivery_time_mins));\n    }\n    if (r.customer_rating !== undefined && r.customer_rating !== null && r.customer_rating !== \"\") {\n      ratings.push(Number(r.customer_rating));\n    }\n\n    // latest timestamp\n    const d = toDateSafe(r.timestamp);\n    if (d && (!latestTs || d > latestTs)) latestTs = d;\n\n    // reviews\n    if (includeReviews) {\n      const txt = String(r.review_text || \"\").trim();\n      if (txt && txt.toLowerCase() !== \"empty\") reviewHighlights.push(txt);\n    }\n  }\n\n  const avg = (arr) => (arr.length ? arr.reduce((a,b)=>a+b,0) / arr.length : 0);\n\n  return {\n    product: targetProduct,\n    requested_time_range_hours: hours,\n    rows_used: filtered.length,\n    latest_timestamp_in_data: latestTs ? latestTs.toISOString() : null,\n    total_orders: totalOrders,\n    total_revenue: totalRevenue,\n    avg_conversion_rate: Number(avg(convRates).toFixed(2)),\n    avg_delivery_time_mins: Number(avg(deliveryTimes).toFixed(0)),\n    avg_customer_rating: Number(avg(ratings).toFixed(2)),\n    review_highlights: reviewHighlights.slice(0, 3) // keep top 3\n  };\n}\n\n// 6) Build output items\n// If products is empty, try fallback: if someone still sends \"product\" by mistake\nif (!products || products.length === 0) {\n  const fallback = params.product ? [params.product] : [];\n  products = fallback;\n}\n\n// For single mode, just take first product (but still safe if array has more)\nif (mode === \"single\" && products.length > 1) {\n  products = [products[0]];\n}\n\nconst outputs = products.map(p => ({ json: summarizeForProduct(p) }));\n\nreturn outputs;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        -64
+      ],
+      "id": "3908caf5-c81f-414b-96e9-75a01aff9126",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Code in JavaScript1 (SUMMARY BUILDER)\n\n// Helper: safe number\nfunction toNum(v) {\n  const n = Number(v);\n  return Number.isFinite(n) ? n : 0;\n}\n\n// Helper: safe string\nfunction toStr(v) {\n  return (v ?? \"\").toString().trim();\n}\n\n// ALWAYS read request params from Edit Fields1 (not from $json)\nconst params = $node[\"Edit Fields1\"].json;\n\n// product can come from params.product OR params.products[0]\nconst targetProductRaw =\n  toStr(params.product) ||\n  (Array.isArray(params.products) ? toStr(params.products[0]) : \"\");\n\nconst targetProduct = targetProductRaw.toLowerCase();\n\nconst hours = toNum(params.time_range_hours ?? params.requested_time_range_hours ?? 0);\n\nconst includeReviewsRaw = params.include_reviews;\nconst includeReviews =\n  includeReviewsRaw === true ||\n  includeReviewsRaw === \"true\" ||\n  includeReviewsRaw === 1 ||\n  includeReviewsRaw === \"1\";\n\n// Read all rows from Google Sheets node input\nconst allRows = $input.all().map(i => i.json);\n\n// Case-insensitive product match\nconst productRows = allRows.filter(r => toStr(r.product).toLowerCase() === targetProduct);\n\nif (!targetProduct || productRows.length === 0) {\n  return [\n    {\n      json: {\n        product: targetProductRaw || \"UNKNOWN\",\n        requested_time_range_hours: hours,\n        rows_used: 0,\n        latest_timestamp_in_data: null,\n        total_orders: 0,\n        total_revenue: 0,\n        avg_conversion_rate: 0,\n        avg_delivery_time_mins: 0,\n        avg_customer_rating: 0,\n        review_highlights: [],\n        note: \"No matching product rows found in sheet.\"\n      }\n    }\n  ];\n}\n\n// Parse timestamps\nconst parsed = productRows\n  .map(r => {\n    const ts = new Date(r.timestamp);\n    return { ...r, _ts: ts };\n  })\n  .filter(r => !isNaN(r._ts));\n\nif (parsed.length === 0) {\n  return [\n    {\n      json: {\n        product: targetProductRaw,\n        requested_time_range_hours: hours,\n        rows_used: 0,\n        latest_timestamp_in_data: null,\n        total_orders: 0,\n        total_revenue: 0,\n        avg_conversion_rate: 0,\n        avg_delivery_time_mins: 0,\n        avg_customer_rating: 0,\n        review_highlights: [],\n        note: \"No valid timestamps found for this product.\"\n      }\n    }\n  ];\n}\n\nconst latestTs = parsed.reduce((max, r) => (r._ts > max ? r._ts : max), new Date(0));\nconst cutoff = new Date(latestTs.getTime() - hours * 60 * 60 * 1000);\n\nconst windowRows = parsed.filter(r => r._ts >= cutoff && r._ts <= latestTs);\nconst finalRows = hours > 0 ? windowRows : parsed;\n\nconst totalOrders = finalRows.reduce((sum, r) => sum + toNum(r.orders_count), 0);\nconst totalRevenue = finalRows.reduce((sum, r) => sum + toNum(r.revenue), 0);\n\nconst avgConversion =\n  finalRows.length ? finalRows.reduce((sum, r) => sum + toNum(r.conversion_rate), 0) / finalRows.length : 0;\n\nconst avgDelivery =\n  finalRows.length ? finalRows.reduce((sum, r) => sum + toNum(r.avg_delivery_time_mins), 0) / finalRows.length : 0;\n\nconst avgRating =\n  finalRows.length ? finalRows.reduce((sum, r) => sum + toNum(r.customer_rating), 0) / finalRows.length : 0;\n\nlet reviewHighlights = [];\nif (includeReviews) {\n  reviewHighlights = finalRows\n    .map(r => toStr(r.review_text))\n    .filter(t => t.length > 0 && t.toLowerCase() !== \"empty\")\n    .slice(0, 3);\n}\n\nreturn [\n  {\n    json: {\n      product: targetProductRaw,\n      requested_time_range_hours: hours,\n      rows_used: finalRows.length,\n      latest_timestamp_in_data: latestTs.toISOString(),\n      total_orders: totalOrders,\n      total_revenue: totalRevenue,\n      avg_conversion_rate: Number(avgConversion.toFixed(2)),\n      avg_delivery_time_mins: Number(avgDelivery.toFixed(0)),\n      avg_customer_rating: Number(avgRating.toFixed(2)),\n      review_highlights: reviewHighlights\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        160
+      ],
+      "id": "7f6cce6f-fb6d-4b62-b783-799ddc4ffa91",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "16539f99-3efa-46d4-9389-7aa6e97ab9be",
+              "name": "reply_text",
+              "value": "=📊 {{$json.product}} — Performance Summary (Last {{$json.requested_time_range_hours}} hrs)\n\n✅ Data used\n• Rows used: {{$json.rows_used}}\n• Latest data point: {{$json.latest_timestamp_in_data}}\n\n📈 KPIs\n• Total Orders: {{$json.total_orders}}\n• Total Revenue: ₹{{$json.total_revenue}}\n• Avg Conversion Rate: {{$json.avg_conversion_rate}}%\n• Avg Delivery Time: {{$json.avg_delivery_time_mins}} mins\n• Avg Customer Rating: {{$json.avg_customer_rating}} / 5\n\n📝 Review Highlights\n{{ $json.review_highlights && $json.review_highlights.length\n  ? $json.review_highlights.map((t, i) => `• ${t}`).join('\\n')\n  : '• (No reviews in this window)' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        176
+      ],
+      "id": "674bf2a3-dcd4-4452-a1b1-222c55961b1f",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "message": "={{$json.reply_text}}",
+        "waitUserReply": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        16
+      ],
+      "id": "13d28fa2-1617-4bdd-a619-642463410fa3",
+      "name": "Respond to Chat"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build a single compare message from multiple product summaries\nconst items = $input.all().map(i => i.json);\n\nif (!items.length) {\n  return [{ json: { reply_text: \"No data found for the selected time window.\" } }];\n}\n\n// Sort by product name for stable output\nitems.sort((a, b) => String(a.product).localeCompare(String(b.product)));\n\nconst hours = items[0].requested_time_range_hours ?? \"\";\n\nfunction fmtMoney(n) {\n  return `₹${Number(n || 0).toLocaleString(\"en-IN\")}`;\n}\n\nfunction fmtPct(n) {\n  return `${Number(n || 0).toFixed(2)}%`;\n}\n\nfunction fmtNum(n, decimals = 2) {\n  return Number(n || 0).toFixed(decimals);\n}\n\nlet msg = `📊 Comparison — Last ${hours} hours\\n\\n`;\n\nfor (const p of items) {\n  msg += `🔹 ${p.product}\\n`;\n  msg += `• Rows used: ${p.rows_used}\\n`;\n  msg += `• Latest data: ${p.latest_timestamp_in_data || \"N/A\"}\\n`;\n  msg += `• Total Orders: ${p.total_orders}\\n`;\n  msg += `• Total Revenue: ${fmtMoney(p.total_revenue)}\\n`;\n  msg += `• Avg Conversion Rate: ${fmtPct(p.avg_conversion_rate)}\\n`;\n  msg += `• Avg Delivery Time: ${p.avg_delivery_time_mins} mins\\n`;\n  msg += `• Avg Customer Rating: ${fmtNum(p.avg_customer_rating)} / 5\\n`;\n\n  if (p.review_highlights && p.review_highlights.length) {\n    msg += `• Review highlights:\\n`;\n    for (const r of p.review_highlights) {\n      msg += `  - ${r}\\n`;\n    }\n  } else {\n    msg += `• Review highlights: (none)\\n`;\n  }\n\n  msg += `\\n`;\n}\n\n// Simple winner pointers (optional but useful)\nconst bestConversion = [...items].sort((a,b)=> (b.avg_conversion_rate||0)-(a.avg_conversion_rate||0))[0];\nconst bestRating = [...items].sort((a,b)=> (b.avg_customer_rating||0)-(a.avg_customer_rating||0))[0];\nconst fastestDelivery = [...items].sort((a,b)=> (a.avg_delivery_time_mins||999)-(b.avg_delivery_time_mins||999))[0];\n\nmsg += `🏁 Quick takeaways\\n`;\nmsg += `• Best conversion: ${bestConversion.product} (${fmtPct(bestConversion.avg_conversion_rate)})\\n`;\nmsg += `• Best rating: ${bestRating.product} (${fmtNum(bestRating.avg_customer_rating)} / 5)\\n`;\nmsg += `• Fastest delivery: ${fastestDelivery.product} (${fastestDelivery.avg_delivery_time_mins} mins)\\n`;\n\nreturn [{ json: { reply_text: msg } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        -64
+      ],
+      "id": "93ed1ec9-8df9-4e19-a5b0-35e7c4d949de",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5ae3d911-ec01-4ee6-ab17-fcc09c5184f7",
+              "leftValue": "={{$json.mode}}",
+              "rightValue": "compare",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        272,
+        -48
+      ],
+      "id": "8d8a9590-60d2-4cea-a8b2-cc6cccdb27dc",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "18ZOharvhsEgoEP8JOOsdG61XIEGzgvmZ5vJB5CMRcMo",
+          "mode": "list",
+          "cachedResultName": "sales_product_performance_dummy_data.xlsx",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18ZOharvhsEgoEP8JOOsdG61XIEGzgvmZ5vJB5CMRcMo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1531378822,
+          "mode": "list",
+          "cachedResultName": "data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18ZOharvhsEgoEP8JOOsdG61XIEGzgvmZ5vJB5CMRcMo/edit#gid=1531378822"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        160
+      ],
+      "id": "5cbf3217-01e6-4f18-8d96-32385e044071",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KXkMlwvXaUaCi25v",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "073154ba-b0b5-4841-ab61-cb153710cd71",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ee657adecdec5c38d0a65f25202e762b5ef2528d1c61143a9e5a68310718fa03"
+  },
+  "id": "s_vTC4k3K-Rw_ONlcUfvA",
+  "tags": []
+}
